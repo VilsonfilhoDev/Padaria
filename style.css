@@ -1,0 +1,209 @@
+/* DESIGN SYSTEM: MÃE CELINA */
+:root {
+    --primary: #703210; /* Roasted Chocolate */
+    --secondary: #895200; /* Golden Honey */
+    --tertiary: #004B5D; /* Azul Celina */
+    --surface: #FFF8EF; /* Warm Flour */
+    --surface-container-high: #EBE4D9;
+    --on-surface: #1E1B13;
+    --aroma-badge: #60D4FB; /* Blue Accent */
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+}
+
+/* Layout para telas de Login (Centralizado) */
+body.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-card {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 3rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 24px 48px rgba(30, 27, 19, 0.08);
+    text-align: center;
+    margin: auto;
+}
+
+h1 {
+    font-family: 'Epilogue', sans-serif;
+    color: var(--primary);
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.label-md {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--secondary);
+    margin-bottom: 2rem;
+    display: block;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--primary);
+}
+
+input {
+    width: 100%;
+    padding: 1.2rem;
+    border: none;
+    border-radius: 1rem;
+    background-color: var(--surface-container-high);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+input:focus {
+    outline: 2px solid var(--primary);
+    background-color: white;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 1.2rem;
+    border-radius: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.2s, background-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: var(--tertiary);
+    transform: translateY(-2px);
+}
+
+.hidden { display: none; }
+
+/* --- ESTILOS DA VITRINE (PAINEL PADEIRO) --- */
+
+.search-container {
+    margin-bottom: 2rem;
+}
+
+.search-bar {
+    width: 100%;
+    padding: 1.2rem;
+    border: none;
+    border-radius: 1.5rem;
+    background: var(--surface-container-high);
+    font-size: 1rem;
+    color: var(--on-surface);
+}
+
+.categories {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.category-chip {
+    padding: 10px 25px;
+    background: white;
+    border-radius: 2rem;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.category-chip.active {
+    background: var(--primary);
+    color: white;
+}
+
+.vitrine {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+    box-shadow: 0 8px 20px rgba(30, 27, 19, 0.05);
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.product-card h3 {
+    margin: 0 0 10px 0;
+    color: var(--primary);
+}
+
+.product-card .badge {
+    background: var(--aroma-badge);
+    color: var(--tertiary);
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    border-radius: 1rem;
+    font-weight: bold;
+}
+
+/* --- MODAL --- */
+.modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(30, 27, 19, 0.8);
+    backdrop-filter: blur(12px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: var(--surface);
+    width: 95%;
+    max-width: 600px;
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.close-modal {
+    position: absolute;
+    top: 20px; right: 20px;
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: var(--primary);
+    font-weight: bold;
+}

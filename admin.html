@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Mãe Celina | Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-layout { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .stats-card { background: white; padding: 2rem; border-radius: 1.5rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        /* Ajuste de espaçamento dos inputs */
+        .input-box { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #e0e0e0; background: #f9f9f9; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem; }
+        .input-box:focus { outline: none; border-color: var(--primary); }
+        
+        /* Estilização do Editor de Texto */
+        .editor-wrapper { margin-bottom: 15px; }
+        .ql-toolbar { border-radius: 10px 10px 0 0; background: #f9f9f9; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .ql-container { border-radius: 0 0 10px 10px; font-size: 1rem; font-family: 'Plus Jakarta Sans', sans-serif; background: #fff; }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <header style="margin-bottom: 30px;">
+            <span class="label-md">Painel Administrativo</span>
+            <h1>Mãe Celina</h1>
+        </header>
+
+        <div class="stats-card">
+            <h3 style="margin-bottom: 20px; color: var(--primary);">Desempenho de Produção</h3>
+            <canvas id="graficoProducao"></canvas>
+        </div>
+
+        <div class="post-container" style="background: white; padding: 30px; border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+            <strong style="color: var(--primary); display: block; margin-bottom: 20px; font-size: 1.2rem;">Criar nova postagem técnica...</strong>
+            
+            <div class="post-input-area">
+                <input type="text" id="pNome" class="input-box" placeholder="Título da Receita...">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <input type="text" id="pTemp" class="input-box" style="margin-bottom:0;" placeholder="🔥 Temp. (ex: 180°C)">
+                    <input type="text" id="pTempo" class="input-box" style="margin-bottom:0;" placeholder="⏰ Tempo (ex: 20min)">
+                </div>
+                
+                <input type="text" id="pPonto" class="input-box" style="margin-top: 15px;" placeholder="✨ Ponto da massa (ex: Véu, Firme...)">
+
+                <div class="editor-wrapper">
+                    <div id="toolbar">
+                        <button class="ql-bold" title="Negrito"></button>
+                        <button class="ql-italic" title="Itálico"></button>
+                        <button class="ql-list" value="ordered" title="Lista Numerada"></button>
+                        <button class="ql-list" value="bullet" title="Lista de Pontos"></button>
+                    </div>
+                    <div id="pPreparo" style="height: 150px;"></div>
+                </div>
+
+                <input type="text" id="pFoto" class="input-box" placeholder="🔗 Link da imagem (URL)">
+                
+                <select id="pCat" class="input-box">
+                    <option value="Pães">🍞 Categoria: Pães</option>
+                    <option value="Doces">🍩 Categoria: Doces</option>
+                    <option value="Salgados">🥐 Categoria: Salgados</option>
+                </select>
+            </div>
+            <button class="btn-primary" id="btnPub" onclick="publicarReceita()" style="width: 100%; padding: 15px; font-size: 1rem;">PUBLICAR NO FEED</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    
+    <script>
+        // Inicializa o Editor de Texto
+        var quill = new Quill('#pPreparo', {
+            modules: { toolbar: '#toolbar' },
+            theme: 'snow',
+            placeholder: 'Modo de preparo detalhado (crie listas, use negrito)...'
+        });
+
+        async function publicarReceita() {
+            const btn = document.getElementById('btnPub');
+            const nome = document.getElementById('pNome').value;
+            if(!nome) return alert("Dê um nome para a receita!");
+
+            btn.innerText = "PUBLICANDO...";
+            
+            // Pega o conteúdo formatado do editor (HTML)
+            const preparoFormatado = quill.root.innerHTML;
+            
+            const dados = {
+                acao: "addReceita",
+                nome: nome,
+                temp: document.getElementById('pTemp').value,
+                tempo: document.getElementById('pTempo').value,
+                preparo: preparoFormatado, 
+                ponto: document.getElementById('pPonto').value, 
+                foto: document.getElementById('pFoto').value,
+                categoria: document.getElementById('pCat').value
+            };
+
+            try {
+                await fetch(URL_API, { 
+                    method: 'POST', 
+                    mode: 'no-cors', 
+                    body: JSON.stringify(dados) 
+                });
+                alert("✨ Receita postada com sucesso!");
+                location.reload();
+            } catch (e) {
+                alert("Erro ao enviar. Verifique sua conexão.");
+                btn.innerText = "PUBLICAR NO FEED";
+            }
+        }
+
+        function renderizarGrafico(labels, data) {
+            const ctx = document.getElementById('graficoProducao').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Fornadas',
+                        data: data,
+                        backgroundColor: '#703210',
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        async function carregarDashboard() {
+            try {
+                const resp = await fetch(URL_API + "?acao=getLogs&t=" + Date.now());
+                const dados = await resp.json();
+                
+                // Se a planilha estiver vazia, desenha o gráfico "zerado"
+                if (dados.length <= 1) {
+                    renderizarGrafico(['Aguardando produções...'], [0]);
+                    return;
+                }
+
+                const contagem = {};
+                for(let i = 1; i < dados.length; i++) {
+                    let prod = dados[i][2]; 
+                    if(prod) contagem[prod] = (contagem[prod] || 0) + 1;
+                }
+
+                renderizarGrafico(Object.keys(contagem), Object.values(contagem));
+            } catch (e) { console.error("Erro no gráfico:", e); }
+        }
+        
+        carregarDashboard();
+    </script>
+</body>
+</html>
